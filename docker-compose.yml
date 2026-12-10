@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gymsaas
+      POSTGRES_USER: gymsaas
+      POSTGRES_PASSWORD: gymsaas_password_change_me
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data", "./database/schema.postgres.sql:/docker-entrypoint-initdb.d/01-schema.sql"]
+  backend:
+    build: ./backend
+    environment:
+      PORT: 4000
+      JWT_SECRET: change-me-to-a-long-random-secret
+      DB_PATH: /data/gym.db
+      CORS_ORIGIN: http://localhost:5173
+    ports: ["4000:4000"]
+    volumes: ["backend-data:/data"]
+    depends_on: [db]
+  frontend:
+    build: ./frontend
+    ports: ["5173:80"]
+    depends_on: [backend]
+volumes: { pgdata: {}, backend-data: {} }

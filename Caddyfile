@@ -1,0 +1,16 @@
+# Caddy reverse proxy with automatic HTTPS (Let's Encrypt).
+# Set DOMAIN in .env.production and point its DNS A record at this server.
+{$DOMAIN} {
+    encode gzip
+    handle /api/* {
+        reverse_proxy backend:4000
+    }
+    handle {
+        reverse_proxy frontend:80
+    }
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+}

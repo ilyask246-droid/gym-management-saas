@@ -1,0 +1,30 @@
+# Render Blueprint: deploy from GitHub (New > Blueprint). Set secrets in the Render dashboard.
+services:
+  - type: web
+    name: gymsaas-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /ready
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DB_PATH
+        value: /data/gym.db
+    disk:
+      name: gym-data
+      mountPath: /data
+      sizeGB: 1
+  - type: web
+    name: gymsaas-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

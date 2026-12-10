@@ -1,0 +1,19 @@
+name: Deploy to VPS
+# Runs after CI passes on main. Required GitHub secrets:
+#   SSH_HOST (server IP/host), SSH_USER (e.g. deploy), SSH_KEY (private key), SSH_PATH (e.g. /opt/gym-saas)
+on:
+  push: { branches: [main] }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            cd ${{ secrets.SSH_PATH }}
+            ./scripts/deploy.sh
